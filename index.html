@@ -134,11 +134,11 @@ function drawHero(x,y,frame){
   rr(x+4,y+15,15,14,3,'#4aa3ff',INK,1);box(x+10.5,y+16,2,12,'#fff');
   // 팔
   line(x+17,y+18,x+21+a*.4,y+24,'#ffd9b3',2.6);
-  head(x+11,y+8,10);
+  head(x+11,y+4,14);
 }
 function drawHeroSitting(x,y){
   rr(x+4,y+15,15,12,3,'#4aa3ff',INK,1);box(x+10.5,y+16,2,10,'#fff');
-  head(x+11,y+8,10);
+  head(x+11,y+4,14);
 }
 
 /* ================= 장애물 · 아이템 그림 ================= */
@@ -360,12 +360,12 @@ function draw(){
   if(st.shield>0)circ(HX+HW/2,hy+HH/2,HH*.72,'rgba(122,92,255,.12)','#7a5cff',1.4);
   if(st.rest>0){
     art('cooler',HX+16,G-36);drawHero(HX-4,G-HH,0);rr(HX+12,G-HH+16,5,6,1,'#cfe9ff',INK,.8);
-    rr(HX-12,G-HH-24,52,10,4,YEL,INK,1);text('쉬는 시간 꿀맛',HX+14,G-HH-19,7);
+    rr(HX-12,G-HH-28,52,10,4,YEL,INK,1);text('쉬는 시간 꿀맛',HX+14,G-HH-23,7);
   }else if(st.work){
     const bob=Math.floor(st.t*6)%2?1:0;
-    if(st.work.k==='desk'){drawHeroSitting(HX-2,G-46+bob);art('desk',HX-8,G-26);}
-    else{art('chair',HX-1,G-28);drawHeroSitting(HX-1,G-41+bob);rr(HX+4,G-28+bob,16,11,1,'#fff',INK,.8);line(HX+7,G-24+bob,HX+17,G-24+bob,'#aaa',.7);}
-    rr(HX-10,G-HH-22,50,10,4,YEL,INK,1);text('공부하는 중…',HX+15,G-HH-17,7);
+    if(st.work.k==='desk'){drawHeroSitting(HX-2,G-52+bob);art('desk',HX-8,G-26);}
+    else{art('chair',HX-1,G-28);drawHeroSitting(HX-1,G-48+bob);rr(HX+4,G-28+bob,16,11,1,'#fff',INK,.8);line(HX+7,G-24+bob,HX+17,G-24+bob,'#aaa',.7);}
+    rr(HX-10,G-HH-34,50,10,4,YEL,INK,1);text('공부하는 중…',HX+15,G-HH-29,7);
   }else{
     if(st.safe>0&&Math.floor(st.t*20)%2)X.globalAlpha=.45;
     drawHero(HX,hy,run);X.globalAlpha=1;
