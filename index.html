@@ -95,8 +95,8 @@ addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventL
 /* ================= 얼굴 사진 ================= */
 const FACE_KEY='class-escape-face';
 let face=null,faceCut=false;          // faceCut: 얼굴 모양대로 오려 낸 사진(배경 투명)
-const DEF_FACE=new Image(),FRIEND_FACE=new Image();
-DEF_FACE.src='jungwan.png';FRIEND_FACE.src='jungwoo.png';   // 정완(주인공) · 정우(장애물 친구)
+const DEF_FACE=new Image(),FRIEND_FACE=new Image(),TEACHER_FACE=new Image();
+DEF_FACE.src='jungwan.png';FRIEND_FACE.src='jungwoo.png';TEACHER_FACE.src='teacher.png';   // 정완(주인공) · 정우(장애물 친구)
 function useDefault(){face=DEF_FACE;faceCut=true;}
 function setFace(src){if(!src){useDefault();return;}const im=new Image();im.onload=()=>{face=im;faceCut=false;};im.src=src;}
 (function loadFace(){
@@ -177,9 +177,12 @@ const ART={
     // 다리·치마
     box(x+9,y+40,3,10,'#3b3b3b');box(x+16,y+40,3,10,'#3b3b3b');
     X.beginPath();X.moveTo(x+6,y+40);X.lineTo(x+22,y+40);X.lineTo(x+20,y+30);X.lineTo(x+8,y+30);X.closePath();X.fillStyle='#55606e';X.fill();X.strokeStyle=INK;X.lineWidth=1;X.stroke();
-    rr(x+5,y+17,18,15,3,'#2e8b57',INK,1);
+    rr(x+5,y+17,18,15,3,'#222428',INK,1);for(let i=0;i<3;i++)line(x+7,y+21+i*3.5,x+21,y+21+i*3.5,'#3a3d44',.7);line(x+9,y+17.5,x+20,y+31,'#e3c07a',1.6);
     // 지시봉
     line(x+6,y+22,x-6,y+16+Math.sin(t*10)*2,'#8b5a2b',1.8);circ(x-6,y+16+Math.sin(t*10)*2,1.4,'#e8483f');
+    if(ready(TEACHER_FACE)){cutHead(TEACHER_FACE,x+14,y+19,27);
+      if(o&&o.warn&&Math.floor(t*20)%2){rr(x-4,y-14,9,10,3,YEL,INK,.8);text('!',x+.5,y-9,8);}
+      return;}
     circ(x+14,y+9,9,'#ffd9b3',INK,1);
     X.beginPath();X.arc(x+14,y+7,9.3,Math.PI*1.02,Math.PI*1.98);X.fillStyle='#222';X.fill();circ(x+14,y-1,3.6,'#222');
     // 안경
