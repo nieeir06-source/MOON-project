@@ -4,17 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="google" content="notranslate">
-<title>교실 탈출 — 하교 대작전</title>
-<meta name="claude:search" content="초등학교 교실을 배경으로 한 달리기 점프 게임. 화면을 눌러 점프하며 책상, 의자, 선생님의 잔소리를 피하고 3000점에 하교 문에 닿으면 성공한다. 우유, 연필, 공책, 필통, 지우개 아이템이 있고 캐릭터 얼굴을 사진으로 바꿀 수 있다. 공룡 달리기 게임과 비슷한 무한 러너.">
+<title>정완이의 하교 대작전</title>
+<meta name="claude:search" content="초등학교 교실을 배경으로 한 달리기 점프 게임. 사진 얼굴을 한 아이가 화면을 눌러 점프하며 책상, 의자, 숙제를 떠넘기는 친구, 선생님의 잔소리를 피하고 3000점에 하교 문에 닿으면 성공한다. 우유, 연필, 공책, 필통, 지우개 아이템이 있다. 공룡 달리기 게임과 비슷한 무한 러너.">
 <style>
 html,body{margin:0;height:100%;background:#fff8e7;overflow:hidden;font-family:-apple-system,"Apple SD Gothic Neo",Pretendard,"Malgun Gothic",sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;overflow:hidden}
 header{width:100%;max-width:560px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 6px;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:8px}
-h1{margin:0;font-size:20px;font-weight:900;letter-spacing:-.5px;color:#1f3b2c;white-space:nowrap}
+h1{margin:0;font-size:17px;font-weight:900;letter-spacing:-.5px;color:#1f3b2c;white-space:nowrap}
 .hbtns{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 #hi{font:700 12px ui-monospace,Menlo,monospace;color:#555}
 .pill{font:900 13px inherit;padding:5px 10px;border:3px solid #1f2a24;border-radius:999px;background:#fff;cursor:pointer;color:#1f2a24}
 .pill.y{background:#ffd43b}
+@media(max-width:430px){#hi{display:none}.pill{font-size:12px;padding:4px 8px}h1{font-size:15px}}
 canvas{display:block;border-radius:14px;box-shadow:0 4px 0 #1f2a24;border:3px solid #1f2a24}
 #fire{position:fixed;right:18px;bottom:calc(22px + env(safe-area-inset-bottom,0px));width:88px;height:88px;border-radius:50%;border:4px solid #1f2a24;background:#ffd43b;font:900 15px sans-serif;color:#1f2a24;display:none;z-index:3}
 #fire:active{transform:scale(.94)}
@@ -41,7 +42,7 @@ li b{width:26px;color:#999}li.me{background:#fff3b0}li span:last-child{font-fami
 <body>
 <div id="wrap">
   <header>
-    <h1>교실 탈출</h1>
+    <h1>정완이의 하교 대작전</h1>
     <div class="hbtns">
       <span id="hi">최고 00000</span>
       <button class="pill y" id="faceBtn">얼굴 바꾸기</button>
@@ -56,7 +57,7 @@ li b{width:26px;color:#999}li.me{background:#fff3b0}li span:last-child{font-fami
 <div class="modal" id="faceM"><div class="box">
   <h2>내 얼굴로 바꾸기</h2>
   <div class="sub">사진을 고르고, 끌어서 얼굴을 동그라미 안에 맞춰 주세요.</div>
-  <div class="row"><button id="pick" style="flex:1">사진 고르기</button><button id="faceReset" class="w">기본 얼굴</button></div>
+  <div class="row"><button id="pick" style="flex:1">사진 고르기</button><button id="faceReset" class="w">정완이 얼굴</button></div>
   <input type="file" id="file" accept="image/*" hidden>
   <div id="cropWrap"><canvas id="cropC" width="520" height="520"></canvas></div>
   <div class="hint">손가락(마우스)으로 끌어서 위치 · 아래 막대로 크기</div>
@@ -93,14 +94,18 @@ addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventL
 
 /* ================= 얼굴 사진 ================= */
 const FACE_KEY='class-escape-face';
-let face=null;
-function setFace(src){if(!src){face=null;return;}const im=new Image();im.onload=()=>{face=im;};im.src=src;}
+let face=null,faceCut=false;          // faceCut: 얼굴 모양대로 오려 낸 사진(배경 투명)
+const DEF_FACE=new Image(),FRIEND_FACE=new Image();
+DEF_FACE.src='jungwan.png';FRIEND_FACE.src='jungwoo.png';   // 정완(주인공) · 정우(장애물 친구)
+function useDefault(){face=DEF_FACE;faceCut=true;}
+function setFace(src){if(!src){useDefault();return;}const im=new Image();im.onload=()=>{face=im;faceCut=false;};im.src=src;}
 (function loadFace(){
   let s=null;try{s=localStorage.getItem(FACE_KEY);}catch(e){}
-  if(s){setFace(s);return;}
-  // 저장된 사진이 없으면 같은 폴더의 face.png 를 기본 얼굴로 씀(없으면 그림 얼굴)
-  const im=new Image();im.onload=()=>{face=im;};im.src='face.png';
+  if(s)setFace(s);else useDefault();
 })();
+const ready=im=>im&&im.complete&&im.naturalWidth>0;
+/* 오려 낸 얼굴 그리기: 턱 끝(chin)을 몸통 목 위치에 맞추고, 키(h)에 맞춰 비율 유지 */
+function cutHead(im,cx,chin,h){const w=h*im.naturalWidth/im.naturalHeight;X.drawImage(im,cx-w/2,chin-h,w,h);}
 
 /* ================= 그리기 도구 ================= */
 function rr(x,y,w,h,r,fill,stroke,lw){X.beginPath();X.roundRect?X.roundRect(x,y,w,h,r):X.rect(x,y,w,h);if(fill){X.fillStyle=fill;X.fill();}if(stroke){X.strokeStyle=stroke;X.lineWidth=lw||1;X.stroke();}}
@@ -109,9 +114,10 @@ function circ(x,y,r,fill,stroke,lw){X.beginPath();X.arc(x,y,r,0,Math.PI*2);if(fi
 function line(x1,y1,x2,y2,col,lw){X.beginPath();X.moveTo(x1,y1);X.lineTo(x2,y2);X.strokeStyle=col;X.lineWidth=lw||1;X.lineCap='round';X.stroke();}
 function text(t,x,y,size,col=INK,w=900,align='center',outline){X.font=`${w} ${size}px -apple-system,"Apple SD Gothic Neo",Pretendard,sans-serif`;X.textAlign=align;X.textBaseline='middle';if(outline){X.lineWidth=size*.32;X.strokeStyle=outline;X.lineJoin='round';X.strokeText(t,x,y);}X.fillStyle=col;X.fillText(t,x,y);}
 
-/* 주인공 머리: 사진이 있으면 동그랗게 잘라서, 없으면 그림 얼굴 */
+/* 주인공 머리: 오려 낸 얼굴 → 얼굴 모양 그대로, 직접 고른 사진 → 동그랗게, 없으면 그림 얼굴 */
 function head(cx,cy,r){
-  if(face){
+  if(faceCut&&ready(face)){cutHead(face,cx,cy+r+1,r*2.25);return;}
+  if(face&&ready(face)){
     X.save();X.beginPath();X.arc(cx,cy,r,0,Math.PI*2);X.clip();
     X.drawImage(face,cx-r,cy-r,r*2,r*2);X.restore();
     circ(cx,cy,r,null,INK,1.2);
@@ -127,18 +133,21 @@ const HX=26,HW=22,HH=36;     // 주인공 위치/크기
 function drawHero(x,y,frame){
   // 다리
   const a=frame?3:-3;
-  line(x+8,y+27,x+8+(frame?-2:2),y+35,'#2d4a7a',3.4);line(x+14,y+27,x+14+(frame?2:-2),y+35,'#2d4a7a',3.4);
+  line(x+8,y+27,x+8+(frame?-2:2),y+35,'#1f2b48',3.6);line(x+14,y+27,x+14+(frame?2:-2),y+35,'#1f2b48',3.6);
   box(x+4+(frame?-2:2),y+34,7,2.4,INK);box(x+11+(frame?2:-2),y+34,7,2.4,INK);
   // 책가방
   rr(x-1,y+15,8,12,2,'#e8483f',INK,1);
-  // 몸통(체육복)
-  rr(x+4,y+15,15,14,3,'#4aa3ff',INK,1);box(x+10.5,y+16,2,12,'#fff');
+  // 몸통(하얀 셔츠 + 남색 바지 허리)
+  rr(x+4,y+15,15,14,3,'#fbfbf8',INK,1);box(x+4.6,y+26,13.8,2.4,'#1f2b48');
+  X.beginPath();X.moveTo(x+8,y+15.5);X.lineTo(x+11.5,y+19);X.lineTo(x+15,y+15.5);X.strokeStyle=INK;X.lineWidth=.8;X.stroke();
+  rr(x+13.5,y+19.5,3.4,2.4,.5,'#f2c230',INK,.5);
   // 팔
-  line(x+17,y+18,x+21+a*.4,y+24,'#ffd9b3',2.6);
+  line(x+17,y+18,x+21+a*.4,y+24,'#fbfbf8',3);line(x+17,y+18,x+21+a*.4,y+24,INK,.4);circ(x+21+a*.4,y+24.5,1.5,'#ffd9b3');
   head(x+11,y+4,14);
 }
 function drawHeroSitting(x,y){
-  rr(x+4,y+15,15,12,3,'#4aa3ff',INK,1);box(x+10.5,y+16,2,10,'#fff');
+  rr(x+4,y+15,15,12,3,'#fbfbf8',INK,1);
+  X.beginPath();X.moveTo(x+8,y+15.5);X.lineTo(x+11.5,y+19);X.lineTo(x+15,y+15.5);X.strokeStyle=INK;X.lineWidth=.8;X.stroke();
   head(x+11,y+4,14);
 }
 
@@ -153,13 +162,17 @@ const ART={
     rr(x+2,y,16,9,2,'#d79a5c',INK,1);box(x+4,y+9,2,7,'#6b7b88');box(x+14,y+9,2,7,'#6b7b88');
     rr(x+1,y+15,18,4,1.5,'#d79a5c',INK,1);box(x+3,y+19,2,9,'#6b7b88');box(x+15,y+19,2,9,'#6b7b88');}},
   friend:{w:22,h:34,d(x,y,t){
-    line(x+8,y+26,x+8,y+34,'#7a4a2d',3.2);line(x+14,y+26,x+14,y+34,'#7a4a2d',3.2);
-    rr(x+4,y+15,14,13,3,'#ff8fb1',INK,1);
+    // 정우: 노란 티셔츠 · 하늘색 반바지 · 연두 운동화
+    line(x+8,y+27,x+8,y+33,'#ffd9b3',2.8);line(x+14,y+27,x+14,y+33,'#ffd9b3',2.8);
+    rr(x+5,y+32.5,6,2.4,1,'#c8f03c',INK,.6);rr(x+11,y+32.5,6,2.4,1,'#c8f03c',INK,.6);
+    rr(x+4.5,y+23,13,5.5,1.5,'#a9cdf0',INK,.8);
+    rr(x+3,y+15,16,10,3,'#f3f05a',INK,1);box(x+6,y+19,10,2,'#2f6fd6');
+    if(ready(FRIEND_FACE))cutHead(FRIEND_FACE,x+11,y+17,26);
+    else{circ(x+11,y+8,8.5,'#ffd9b3',INK,1);X.beginPath();X.arc(x+11,y+6,8.8,Math.PI,0);X.fillStyle='#3b2a20';X.fill();
+      circ(x+8,y+9,1.1,INK);circ(x+13.5,y+9,1.1,INK);line(x+9,y+12.5,x+12.5,y+12.5,INK,.9);}
     // 숙제 뭉치(앞으로 내밈)
-    for(let i=0;i<4;i++)rr(x-6,y+14+i*2.2,11,2.4,.6,'#fff',INK,.6);
-    circ(x+11,y+8,8.5,'#ffd9b3',INK,1);
-    X.beginPath();X.arc(x+11,y+6,8.8,Math.PI,0);X.fillStyle='#5a3825';X.fill();circ(x+19.5,y+6,3,'#5a3825');
-    circ(x+8,y+9,1.1,INK);circ(x+13.5,y+9,1.1,INK);line(x+9,y+12.5,x+12.5,y+12.5,INK,.9);}},
+    for(let i=0;i<4;i++)rr(x-7,y+16+i*2.2,11,2.4,.6,'#fff',INK,.6);
+    rr(x+3,y-16,16,7,3,'#fff',INK,.6);text('정우',x+11,y-12.4,5,INK,900);}},
   teacher:{w:28,h:50,d(x,y,t,o){
     // 다리·치마
     box(x+9,y+40,3,10,'#3b3b3b');box(x+16,y+40,3,10,'#3b3b3b');
@@ -228,7 +241,7 @@ function penalty(o){
   const py=G-HH-16;
   if(o.k==='cooler'){st.rest=3;st.y=0;st.vy=0;pop('쉬는 시간~',HX,py);return true;}
   if(o.k==='desk'||o.k==='chair'){st.work={k:o.k,t:o.k==='desk'?3:1.5};st.y=0;st.vy=0;pop(o.k==='desk'?'문제집 폭탄…':'잠깐 앉아서 공부…',HX,py);return true;}
-  if(o.k==='friend'){st.heavy=4;st.safe=.6;pop('숙제 떠넘김!',HX,py);return false;}
+  if(o.k==='friend'){st.heavy=4;st.safe=.6;pop('정우가 숙제 떠넘김!',HX,py);return false;}
   if(o.k==='plane'){st.mail=.5;st.safe=.6;st.score=Math.max(0,st.score-150);pop('종이비행기 -150',HX,py);return true;}
   st.over=true;st.overBy=null;return false; // 선생님
 }
@@ -335,7 +348,7 @@ function draw(){
   drawRoom();
   // 점수
   rr(GW-58,6,52,14,7,'#fff',INK,1.2);text(String(Math.floor(st.score)).padStart(5,'0'),GW-32,13.4,9,INK,900);
-  HI.textContent='최고 '+String(best).padStart(5,'0');
+  HI.textContent='최고 '+String(best).padStart(5,'0');text('최고 '+String(best).padStart(5,'0'),GW-32,26,5.5,'#555',800);
   // 진행 막대(하교까지)
   rr(6,8,GW-70,8,4,'#fff',INK,1);rr(7,9,Math.max(0,(GW-72)*Math.min(1,st.score/GOAL)),6,3,'#2fb36d');text('하교',GW-70-8,12,5,INK,900);
   // 지금 걸린 효과
@@ -380,18 +393,18 @@ function draw(){
   if(st.mail>0){X.fillStyle='rgba(255,255,255,'+(st.mail*1.4)+')';X.fillRect(0,0,GW,GH);}
   // 시작 / 끝 화면
   if(!st.started){
-    rr(16,40,GW-32,170,12,'rgba(255,255,255,.95)',INK,2);
-    text('톡! 눌러서 등교',GW/2,62,16);
+    rr(16,40,GW-32,172,12,'rgba(255,255,255,.95)',INK,2);
+    text('정완아, 톡! 눌러서 등교',GW/2,62,13.5);
     text('두 번 누르면 2단 점프 (컴퓨터: 스페이스)',GW/2,80,6.6,INK,700);
     const L=[['우유','무적'],['연필','발사'],['공책','+200점'],['필통','방패 1번'],['지우개','슬로모션']];
     L.forEach((r,i)=>{const yy=96+i*13;const k=['milk','pencil','note','pcase','eraser'][i];art(k,40,yy-ART[k].h/2);text(r[0]+' = '+r[1],70,yy,7.2,INK,800,'left');});
     text('책상·의자 = 앉아서 공부(점수 줄어요)',GW/2,166,6.6,INK,700);
-    text('정수기 = 쉬는 시간 · 선생님 잔소리 = 끝!',GW/2,178,6.6,INK,700);
-    text('3000점이면 하교 성공!',GW/2,195,8.5,'#2e8b57',900);
+    text('정우 = 숙제 떠넘김 · 정수기 = 쉬는 시간',GW/2,178,6.6,INK,700);text('선생님 잔소리 = 끝!',GW/2,186,6.6,INK,700);
+    text('3000점이면 하교 성공!',GW/2,199,8.5,'#2e8b57',900);
   }
   if(st.over){rr(16,70,GW-32,70,12,'rgba(255,255,255,.95)',INK,2);text('나머지 공부 확정…',GW/2,92,15);
     if(st.overBy)text('「'+st.overBy+'」 잔소리에 맞음',GW/2,110,7.5,'#d62f2f',800);text('톡 눌러서 다시',GW/2,126,8,INK,700);}
-  if(st.win){rr(16,70,GW-32,70,12,YEL,INK,2);text('하교 성공!',GW/2,94,20);text('톡 눌러서 한 판 더',GW/2,122,8,INK,700);}
+  if(st.win){rr(16,70,GW-32,70,12,YEL,INK,2);text('정완이 하교 성공!',GW/2,94,16);text('톡 눌러서 한 판 더',GW/2,122,8,INK,700);}
 }
 
 /* ================= 조작 ================= */
@@ -417,7 +430,7 @@ function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;if(!anyModal())step
   document.getElementById('faceBtn').onclick=()=>{M.classList.add('on');paint();};
   document.getElementById('faceClose').onclick=()=>M.classList.remove('on');
   document.getElementById('pick').onclick=()=>F.click();
-  document.getElementById('faceReset').onclick=()=>{try{localStorage.removeItem(FACE_KEY);}catch(e){}face=null;img=null;paint();M.classList.remove('on');};
+  document.getElementById('faceReset').onclick=()=>{try{localStorage.removeItem(FACE_KEY);}catch(e){}useDefault();img=null;paint();M.classList.remove('on');};
   F.onchange=()=>{const f=F.files[0];if(!f)return;const u=URL.createObjectURL(f);const im=new Image();
     im.onload=()=>{img=im;base=(R*2)/Math.min(im.width,im.height);zoom=1;Z.value=1;ox=0;oy=0;paint();};im.src=u;F.value='';};
   Z.oninput=()=>{zoom=+Z.value;paint();};
