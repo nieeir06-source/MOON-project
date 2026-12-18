@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="google" content="notranslate">
 <title>정완이의 하교 대작전</title>
-<meta name="claude:search" content="초등학교 교실을 배경으로 한 달리기 점프 게임. 사진 얼굴을 한 아이가 화면을 눌러 점프하며 책상, 의자, 숙제를 떠넘기는 친구, 선생님의 잔소리를 피하고 간식을 주는 할머니 할아버지를 만나며 3000점에 하교 문에 닿으면 성공한다. 우유, 연필, 공책, 필통, 지우개 아이템이 있다. 공룡 달리기 게임과 비슷한 무한 러너.">
+<meta name="claude:search" content="초등학교 교실을 배경으로 한 달리기 점프 게임. 사진 얼굴을 한 아이가 화면을 눌러 점프하며 책상, 의자, 숙제를 떠넘기는 친구, 선생님의 잔소리를 피하고 간식을 주는 할머니 할아버지를 만나며 3000점에 하교 문에 닿으면 성공한다. 에너지 게이지, 다섯 단계 스테이지, 영어 단어·수학·독서통장·주산·암산 공부 장애물, 날아오는 줄넘기와 곰돌이 인형·과자 등 아이템, 멈춤 버튼이 있다. 공룡 달리기 게임과 비슷한 무한 러너.">
 <style>
 html,body{margin:0;height:100%;background:#fff8e7;overflow:hidden;font-family:-apple-system,"Apple SD Gothic Neo",Pretendard,"Malgun Gothic",sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;overflow:hidden}
@@ -45,7 +45,8 @@ li b{width:26px;color:#999}li.me{background:#fff3b0}li span:last-child{font-fami
     <h1>정완이의 하교 대작전</h1>
     <div class="hbtns">
       <span id="hi">최고 00000</span>
-      <button class="pill y" id="faceBtn">얼굴 바꾸기</button>
+      <button class="pill y" id="faceBtn">얼굴</button>
+      <button class="pill" id="pauseBtn">멈춤</button>
       <button class="pill" id="rbtn">랭킹</button>
     </div>
   </header>
@@ -97,6 +98,7 @@ const FACE_KEY='class-escape-face';
 let face=null,faceCut=false;          // faceCut: 얼굴 모양대로 오려 낸 사진(배경 투명)
 const DEF_FACE=new Image(),FRIEND_FACE=new Image(),TEACHER_FACE=new Image();
 DEF_FACE.src='jungwan.png';FRIEND_FACE.src='jungwoo.png';TEACHER_FACE.src='teacher.png';
+const BEAR=new Image();BEAR.src='bear.png';   // 곰돌이 인형
 const GM_FACE=new Image(),GP_FACE=new Image();GM_FACE.src='grandma.png';GP_FACE.src='grandpa.png';   // 정우 할머니 · 할아버지   // 정완(주인공) · 정우(장애물 친구)
 function useDefault(){face=DEF_FACE;faceCut=true;}
 function setFace(src){if(!src){useDefault();return;}const im=new Image();im.onload=()=>{face=im;faceCut=false;};im.src=src;}
@@ -208,6 +210,11 @@ const ART={
     if(ready(GM_FACE))cutHead(GM_FACE,x+11.5,y+22,25);else circ(x+11.5,y+12,8,'#ffd9b3',INK,1);
     if(ready(GP_FACE))cutHead(GP_FACE,x+35,y+21,25);else circ(x+35,y+11,8,'#ffd9b3',INK,1);
     rr(x+1,y-14,44,8,3,'#fff',INK,.6);text('정우 할머니·할아버지',x+23,y-10,4.6,INK,900);}},
+  eng:{w:30,h:36,d(x,y){study(x,y,'영어 단어',()=>{text('ABC',x+15,y+8.5,7.5,'#2b74c4',900);text('apple',x+15,y+15.5,5,INK,700);});}},
+  math:{w:30,h:36,d(x,y){study(x,y,'수학 문제',()=>{text('3+5=?',x+15,y+9,7,'#d62f2f',900);text('12-7=?',x+15,y+16,5,INK,700);});}},
+  read:{w:30,h:36,d(x,y){study(x,y,'독서통장',()=>{rr(x+7,y+4,16,13,1,'#2fb36d',INK,.7);line(x+15,y+4,x+15,y+17,INK,.7);text('책',x+11,y+10.5,4.6,'#fff',900);text('쓰기',x+19,y+10.5,4.2,'#fff',900);});}},
+  abacus:{w:30,h:36,d(x,y){study(x,y,'주산',()=>{rr(x+5,y+3,20,15,1,'#b5743a',INK,.7);for(let r=0;r<3;r++){line(x+6,y+6.5+r*4.5,x+24,y+6.5+r*4.5,'#777',.6);for(let c=0;c<4;c++)circ(x+8.5+c*4.2+(r%2)*1.5,y+6.5+r*4.5,1.4,c%2?'#e8483f':YEL);}});}},
+  mental:{w:30,h:36,d(x,y){study(x,y,'암산',()=>{text('7×8=?',x+15,y+9,7,'#7a5cff',900);text('머릿속으로!',x+15,y+16,4.6,INK,700);});}},
   plane:{w:18,h:9,d(x,y){
     X.beginPath();X.moveTo(x,y+4);X.lineTo(x+18,y);X.lineTo(x+9,y+9);X.closePath();X.fillStyle='#fff';X.fill();X.strokeStyle=INK;X.lineWidth=1;X.stroke();line(x,y+4,x+9,y+5.5,INK,.8);}},
   cooler:{w:16,h:36,d(x,y){
@@ -221,70 +228,105 @@ const ART={
   pencil:{w:18,h:5,d(x,y){rr(x,y,3,5,1,'#ff9fb8',INK,.8);box(x+3,y,1.5,5,'#bbb');box(x+4.5,y,9.5,5,YEL);X.strokeStyle=INK;X.lineWidth=.8;X.strokeRect(x+4.5,y,9.5,5);X.beginPath();X.moveTo(x+14,y);X.lineTo(x+18,y+2.5);X.lineTo(x+14,y+5);X.closePath();X.fillStyle='#f5d1a3';X.fill();X.stroke();circ(x+17.2,y+2.5,.8,INK);}},
   note:{w:11,h:14,d(x,y){rr(x,y,11,14,1,'#2fb36d',INK,1);rr(x+2,y+3,7,4,.6,'#fff');for(let i=0;i<4;i++)box(x-1,y+1.5+i*3.3,2,1.2,INK);}},
   pcase:{w:18,h:8,d(x,y){rr(x,y,18,8,3,'#7a5cff',INK,1);line(x+2,y+2.6,x+16,y+2.6,'#fff',.8);circ(x+15,y+2.6,1.2,YEL);}},
+  snack:{w:13,h:15,d(x,y){X.beginPath();X.moveTo(x+1,y);X.lineTo(x+12,y);X.lineTo(x+13,y+15);X.lineTo(x,y+15);X.closePath();X.fillStyle='#ff7a3d';X.fill();X.strokeStyle=INK;X.lineWidth=1;X.stroke();
+    for(let i=0;i<4;i++)line(x+1.5+i*3,y,x+2.5+i*3,y+1.6,INK,.6);circ(x+6.5,y+8.5,3.6,YEL,INK,.6);text('과자',x+6.5,y+8.7,3.3,INK,900);}},
+  bear:{w:18,h:20,d(x,y,t,o){if(ready(BEAR)){const h=22,w=h*BEAR.naturalWidth/BEAR.naturalHeight;X.drawImage(BEAR,x+9-w/2,y+20-h,w,h);}else{circ(x+9,y+8,7,'#c8935a',INK,1);circ(x+9,y+9,4,'#f3eadb');}
+    if(!(o&&o.legend)){rr(x-1,y-9,20,7,3,'#fff',INK,.5);text('곰돌이',x+9,y-5.4,4.6,INK,900);}}},
+  rope:{w:20,h:12,d(x,y,t){const sw=Math.sin(t*12)*3;X.beginPath();X.moveTo(x+3,y+3);X.quadraticCurveTo(x+10,y+14+sw,x+17,y+3);X.strokeStyle='#e8483f';X.lineWidth=1.4;X.stroke();
+    rr(x,y,4,6,1.5,'#4aa3ff',INK,.7);rr(x+16,y,4,6,1.5,'#4aa3ff',INK,.7);}},
   eraser:{w:12,h:7,d(x,y){rr(x,y,12,7,1.5,'#fff',INK,1);rr(x+4,y,6,7,.5,'#4aa3ff',INK,.8);}},
 };
+/* 공부 장애물: 칠판 받침대 + 이름표 */
+function study(x,y,label,inner){line(x+5,y+20,x+2,y+36,'#8b5a2b',1.6);line(x+25,y+20,x+28,y+36,'#8b5a2b',1.6);line(x+15,y+20,x+15,y+36,'#8b5a2b',1.2);
+  rr(x,y,30,21,2,'#fff',INK,1.2);inner();X.font='900 5px sans-serif';const w=X.measureText(label).width+6;rr(x+15-w/2,y-9,w,7,3,YEL,INK,.6);text(label,x+15,y-5.4,5,INK,900);}
+const STUDY={eng:'영어 단어 외우는 중',math:'수학 문제 푸는 중',read:'독서통장 쓰는 중',abacus:'주산 문제 푸는 중',mental:'암산 문제 푸는 중',desk:'책상에서 공부 중',chair:'의자에 앉아 공부 중'};
 const art=(k,x,y,o)=>ART[k].d(x,y,st?st.t:0,o);
 
 /* ================= 게임 상태 ================= */
 let st,best=0;try{best=+(localStorage.getItem('class-escape-best')||0);}catch(e){}
 function reset(){
   st={t:0,score:0,speed:90,y:0,vy:0,jumps:0,obs:[],items:[],shots:[],pops:[],parts:[],words:[],
-      power:0,slow:0,shield:0,ammo:0,work:null,rest:0,heavy:0,mail:0,safe:0,
+      power:0,slow:0,shield:0,bearShield:0,ammo:0,work:null,energy:100,rope:null,paused:false,scored:false,rest:0,heavy:0,mail:0,safe:0,
       next:1.4,nextItem:2.5,over:false,win:false,door:null,started:false,level:1,banner:null,overBy:null};
-  FIRE.style.display='none';
+  FIRE.style.display='none';const pb=document.getElementById('pauseBtn');if(pb)pb.textContent='멈춤';
 }
-const LV=[[0,'1교시 시작!'],[1000,'3교시 — 받아쓰기!'],[2000,'6교시!! 하교가 코앞']];
-const level=()=>st.score>=2000?3:st.score>=1000?2:1;
+/* 스테이지: 점수가 오를수록 빨라지고, 장애물이 촘촘해지고, 종류가 늘어남 */
+const STAGES=[
+  {at:0,   name:'1교시 — 국어',          speed:90, gap:1.6, pool:['chair','desk','eng','friend','cooler']},
+  {at:600, name:'2교시 — 수학',          speed:108,gap:1.4, pool:['chair','desk','eng','math','math','friend','plane','cooler']},
+  {at:1200,name:'3교시 — 받아쓰기!',     speed:126,gap:1.22,pool:['chair','eng','math','read','friend','teacher','plane','cooler']},
+  {at:1800,name:'4교시 — 주산·암산',     speed:146,gap:1.05,pool:['desk','math','read','abacus','mental','friend','teacher','teacher','plane']},
+  {at:2400,name:'6교시!! 하교가 코앞',   speed:168,gap:.9,  pool:['eng','math','read','abacus','mental','friend','teacher','teacher','plane','plane','cooler']}];
+const level=()=>{let L=1;STAGES.forEach((g,i)=>{if(st.score>=g.at)L=i+1;});return Math.max(L,st.level||1);};
+const stage=()=>STAGES[st.level-1];
+function addEnergy(n){st.energy=Math.max(0,Math.min(100,st.energy+n));}
+function hurt(n,msg){addEnergy(-n);st.safe=1;st.hurt=.35;pop(msg+' 에너지 -'+n,HX,G-HH-16);}
 function addObs(k,x){const a=ART[k],o={k,x:x||GW+8,w:a.w,h:a.h};o.y=k==='plane'?G-HH-a.h-3:G-a.h;st.obs.push(o);return o;}
 function spawn(){
-  const L=level();
-  const pool=L===1?['chair','desk','friend','chair','cooler']:L===2?['chair','desk','friend','teacher','plane','cooler']:['chair','desk','friend','teacher','teacher','plane','plane','cooler'];
+  const L=st.level,pool=stage().pool;
   let k=pool[Math.floor(Math.random()*pool.length)];
-  if(L===3&&(!st.grandShown||Math.random()<.15)){k='grand';st.grandShown=true;}
+  if(L===5&&(!st.grandShown||Math.random()<.12)){k='grand';st.grandShown=true;}
   const o=addObs(k);
-  if(L>=2&&k!=='plane'&&k!=='cooler'&&k!=='grand'&&Math.random()<(L===2?.2:.35))addObs(k==='teacher'?'chair':'friend',o.x+o.w+10);
+  // 높은 스테이지일수록 장애물 두 개가 붙어 나올 확률 ↑
+  if(L>=2&&!['plane','cooler','grand'].includes(k)&&Math.random()<[0,.15,.22,.3,.38][L-1])addObs(k==='teacher'?'chair':'friend',o.x+o.w+10);
 }
-const ITEMS=['milk','pencil','note','pcase','eraser'];
-function spawnItem(){const k=ITEMS[Math.floor(Math.random()*ITEMS.length)];st.items.push({k,x:GW+8,y:G-58-Math.random()*14});}
+const ITEMS=['milk','pencil','note','pcase','eraser','snack','snack','bear','rope'];
+function spawnItem(){const k=ITEMS[Math.floor(Math.random()*ITEMS.length)];
+  if(k==='bear'){st.items.push({k,x:GW+8,y:G-20,floor:true});return;}              // 곰돌이는 교실 바닥에
+  if(k==='rope'){st.items.push({k,x:GW+8,y:G-62,fly:true,y0:G-62});return;}         // 줄넘기는 날아옴
+  st.items.push({k,x:GW+8,y:G-58-Math.random()*14});}
 function jump(){
   if(!st.started){st.started=true;return;}
   if(st.over||st.win){if(!rankOpen()){reset();st.started=true;}return;}
+  if(st.paused){togglePause();return;}
   if(st.work||st.rest>0)return;
-  if(st.jumps<2){const hv=st.heavy>0?.72:1;st.vy=(st.jumps?-350:-400)*hv;st.jumps++;}
+  if(st.jumps<2){const hv=st.heavy>0?.72:1;st.vy=(st.jumps?-350:-400)*hv;st.jumps++;
+    // 줄넘기: 2단 뛰기 할 때마다 1회
+    if(st.rope&&st.jumps===2){st.rope.n++;pop('줄넘기 '+st.rope.n+'회!',HX,G-HH-30);
+      if(st.rope.n>=10){st.rope=null;st.score+=300;addEnergy(20);st.safe=1;pop('줄넘기 성공! +300 · 에너지 +20',HX,G-HH-16);}}}
 }
 function fire(){if(st.ammo>0&&!st.over&&!st.win){st.shots.push({x:HX+HW,y:G-HH*.55+st.y});st.ammo--;AM.textContent=st.ammo;if(!st.ammo)FIRE.style.display='none';}}
 const hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 const COLORS=['#e8483f','#4aa3ff','#2fb36d',YEL,'#7a5cff','#d79a5c'];
 function boom(o){for(let i=0;i<14;i++)st.parts.push({x:o.x+Math.random()*o.w,y:o.y+Math.random()*o.h,vx:(Math.random()-.3)*200,vy:-Math.random()*260,life:.7,c:COLORS[i%6]});st.score+=50;pop('+50',o.x,o.y-6);}
 function pop(t,x,y){st.pops.push({t,x,y,life:.9});}
+function togglePause(){if(!st.started||st.over||st.win)return;st.paused=!st.paused;document.getElementById('pauseBtn').textContent=st.paused?'계속':'멈춤';}
 const NAG=['숙제!','조용히!','받아쓰기!','뛰지 마!','일기 써!','떠들지 마!','나머지 공부!','구구단 외워!','줄 서!','복도에 서 있어!'];
 
 /* 장애물마다 다른 벌칙 */
 function penalty(o){
   const py=G-HH-16;
-  if(o.k==='cooler'){st.rest=3;st.y=0;st.vy=0;pop('쉬는 시간~',HX,py);return true;}
-  if(o.k==='desk'||o.k==='chair'){st.work={k:o.k,t:o.k==='desk'?3:1.5};st.y=0;st.vy=0;pop(o.k==='desk'?'문제집 폭탄…':'잠깐 앉아서 공부…',HX,py);return true;}
-  if(o.k==='friend'){st.heavy=4;st.safe=.6;pop('정우가 숙제 떠넘김!',HX,py);return false;}
-  if(o.k==='plane'){st.mail=.5;st.safe=.6;st.score=Math.max(0,st.score-150);pop('종이비행기 -150',HX,py);return true;}
-  st.over=true;st.overBy=null;return false; // 선생님
+  if(o.k==='cooler'){st.rest=3;st.y=0;st.vy=0;addEnergy(10);pop('물 마시고 에너지 +10',HX,py);return true;}
+  if(STUDY[o.k]){   // 책상·의자·영어·수학·독서통장·주산·암산 = 앉아서 공부(점수 줄어듦)
+    const T={desk:3,chair:1.5,eng:2.5,math:2.5,read:2.5,abacus:2.5,mental:2.5};
+    st.work={k:o.k,t:T[o.k]+(st.level-1)*.2};st.y=0;st.vy=0;addEnergy(-5);pop(STUDY[o.k]+'… 에너지 -5',HX,py);return true;}
+  if(o.k==='friend'){st.heavy=4;hurt(10,'정우가 숙제 떠넘김!');return false;}
+  if(o.k==='plane'){st.mail=.5;st.score=Math.max(0,st.score-150);hurt(10,'종이비행기 -150점!');return true;}
+  hurt(25,'선생님한테 걸림!');return false; // 선생님
 }
 function step(dt){
-  if(!st.started||st.over||st.win)return;
-  const resting=st.rest>0;
-  if(resting){st.rest-=dt;if(st.rest<=0){st.rest=0;st.safe=.8;}}
+  if(!st.started||st.over||st.win||st.paused)return;
+  if(st.hurt>0)st.hurt-=dt;
+  const resting=st.rest>0||!!st.rope;   // 줄넘기 중에도 화면이 멈춤
+  if(st.rope)st.safe=Math.max(st.safe,.2);
+  if(st.rest>0){st.rest-=dt;if(st.rest<=0){st.rest=0;st.safe=.8;}}
   const k=(st.slow>0?.5:1)*(st.work||resting?0:1),d=dt*k;
   st.t+=dt;if(st.safe>0)st.safe-=dt;if(st.heavy>0)st.heavy-=dt;if(st.mail>0)st.mail-=dt;
-  if(st.work){st.work.t-=dt;st.score=Math.max(0,st.score-(st.work.k==='desk'?90:70)*dt);if(st.work.t<=0){st.work=null;st.safe=.8;}}
-  if(!st.work&&!resting){st.speed=Math.min(250,90+st.t*3.6);st.score+=d*st.speed*.36;}
+  if(st.work){st.work.t-=dt;st.score=Math.max(0,st.score-(80+st.level*6)*dt);if(st.work.t<=0){st.work=null;st.safe=.8;}}
+  if(!st.work&&!resting){st.stageT=(st.stageT||0)+dt;st.speed=Math.min(stage().speed+30,stage().speed+st.stageT*1.5);st.score+=d*st.speed*.36;}
+  if(st.score>=50)st.scored=true;
+  // 끝나는 조건: 에너지 0 또는 (한 번 점수를 얻은 뒤) 점수 0
+  if(st.energy<=0){st.over=true;st.overBy='energy';}
+  else if(st.scored&&st.score<=0){st.over=true;st.overBy='score';}
   if(st.slow>0)st.slow-=dt;if(st.power>0)st.power-=dt;
-  const L=level();if(L>st.level){st.level=L;st.banner={t:LV[L-1][1],life:1.6};}
+  const L=level();if(L>st.level){st.level=L;st.stageT=0;st.banner={t:STAGES[L-1].name,life:1.6};}
   if(st.banner&&(st.banner.life-=dt)<=0)st.banner=null;
   st.vy+=1160*dt;st.y=Math.min(0,st.y+st.vy*dt);if(st.y===0){st.vy=0;st.jumps=0;}
   if(st.score>=GOAL&&!st.door)st.door={x:GW+8};
   if(st.door){st.door.x-=st.speed*d;if(st.door.x<HX+HW-4)st.win=true;}
   else{
-    st.next-=dt;if(st.next<=0){spawn();const L2=level();st.next=Math.max(.55,(L2===1?1.5:L2===2?1.15:.9)-st.t*.006)+Math.random()*.6;}
-    st.nextItem-=dt;if(st.nextItem<=0){spawnItem();st.nextItem=3+Math.random()*2.5;}
+    st.next-=dt*k;if(st.next<=0){spawn();st.next=stage().gap+Math.random()*.6;}
+    st.nextItem-=dt*k;if(st.nextItem<=0){spawnItem();st.nextItem=2.6+Math.random()*2.2;}
   }
   const me={x:HX+2,y:G-HH+st.y,w:HW-4,h:HH};
   // 선생님 잔소리 (1초쯤에 한 마디, 화면에 최대 2개, 던지기 직전 입이 번쩍)
@@ -300,19 +342,21 @@ function step(dt){
     if(w.life<=0||w.x<-50)return false;
     if(st.safe<=0&&!st.work&&!resting&&hit(me,{x:w.x,y:w.y-4,w:w.w,h:w.h})){
       if(st.power>0){pop('뚫기!',w.x,w.y-6);return false;}
+      if(st.bearShield>0){st.bearShield--;pop('곰돌이가 막아 줌!',HX,G-HH-14);return false;}
       if(st.shield>0){st.shield--;pop('필통 방어!',HX,G-HH-14);return false;}
-      st.over=true;st.overBy=w.t;}
+      hurt(15,'「'+w.t+'」');return false;}
     return true;});
   st.obs.forEach(o=>{o.x-=st.speed*d*(o.k==='plane'?1.35:1);});
-  st.items.forEach(i=>{i.x-=st.speed*d;});
+  st.items.forEach(i=>{i.x-=st.speed*d*(i.fly?1.5:1)+(i.fly&&!resting&&!st.work?25*dt:0);if(i.fly)i.y=i.y0+Math.sin(st.t*5+i.x*.05)*14;});
   st.shots.forEach(s=>{s.x+=330*dt;});
   st.shots=st.shots.filter(s=>{const o=st.obs.find(o=>!o.dead&&o.k!=='grand'&&s.x+18>o.x&&s.x<o.x+o.w&&s.y>o.y-3&&s.y<o.y+o.h+3);if(o){boom(o);o.dead=true;return false;}return s.x<GW;});
   st.obs=st.obs.filter(o=>{
     if(o.dead)return false;
-    if(o.k==='grand'&&!o.met&&hit(me,{x:o.x+2,y:o.y,w:o.w-4,h:o.h})){o.met=true;st.score+=300;st.power=Math.max(st.power,3);pop('할머니·할아버지 간식! +300',HX,G-HH-16);return true;}
+    if(o.k==='grand'&&!o.met&&hit(me,{x:o.x+2,y:o.y,w:o.w-4,h:o.h})){o.met=true;st.score+=300;addEnergy(30);st.power=Math.max(st.power,3);pop('할머니·할아버지 간식! +300 · 에너지 +30',HX,G-HH-16);return true;}
     if(o.k==='grand')return o.x>-60;
     if(st.safe<=0&&hit(me,{x:o.x+2,y:o.y+2,w:o.w-4,h:o.h-2})){
       if(st.power>0){boom(o);return false;}
+      if(st.bearShield>0){st.bearShield--;pop('곰돌이가 막아 줌!',HX,G-HH-14);boom(o);return false;}
       if(st.shield>0){st.shield--;pop('필통 방어!',HX,G-HH-14);boom(o);return false;}
       return !penalty(o);}
     return o.x>-60;});
@@ -320,11 +364,14 @@ function step(dt){
     const a=ART[i.k];
     if(hit(me,{x:i.x,y:i.y,w:a.w,h:a.h})){
       const py=G-HH-14;
-      if(i.k==='milk'){st.power=5;pop('우유 파워! 무적',HX,py);}
-      else if(i.k==='pencil'){st.ammo+=5;AM.textContent=st.ammo;FIRE.style.display='block';pop('연필 +5',HX,py);}
-      else if(i.k==='note'){st.score+=200;pop('참 잘했어요! +200',HX,py);}
-      else if(i.k==='pcase'){st.shield=1;pop('필통 방패',HX,py);}
-      else if(i.k==='eraser'){st.slow=3;pop('집중 모드',HX,py);}
+      if(i.k==='milk'){st.power=5;addEnergy(15);pop('우유 파워! 무적 · 에너지 +15',HX,py);}
+      else if(i.k==='pencil'){st.ammo+=5;addEnergy(5);AM.textContent=st.ammo;FIRE.style.display='block';pop('연필 +5',HX,py);}
+      else if(i.k==='note'){st.score+=200;addEnergy(10);pop('참 잘했어요! +200',HX,py);}
+      else if(i.k==='pcase'){st.shield=1;addEnergy(5);pop('필통 방패',HX,py);}
+      else if(i.k==='eraser'){st.slow=3;addEnergy(5);pop('집중 모드',HX,py);}
+      else if(i.k==='snack'){addEnergy(25);pop('과자 냠냠! 에너지 +25',HX,py);}
+      else if(i.k==='bear'){st.bearShield=2;st.score+=100;addEnergy(15);pop('곰돌이 친구! 2번 지켜 줘',HX,py);}
+      else if(i.k==='rope'){st.rope={n:0};st.y=0;st.vy=0;st.jumps=0;pop('줄넘기! 2단 뛰기 10번!',HX,py);}
       return false;}
     return i.x>-24;});
   st.parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=800*dt;p.life-=dt;});st.parts=st.parts.filter(p=>p.life>0);
@@ -376,6 +423,11 @@ function draw(){
   HI.textContent='최고 '+String(best).padStart(5,'0');text('최고 '+String(best).padStart(5,'0'),GW-32,26,5.5,'#555',800);
   // 진행 막대(하교까지)
   rr(6,8,GW-70,8,4,'#fff',INK,1);rr(7,9,Math.max(0,(GW-72)*Math.min(1,st.score/GOAL)),6,3,'#2fb36d');text('하교',GW-70-8,12,5,INK,900);
+  // 에너지 게이지
+  const low=st.energy<30&&Math.floor(st.t*6)%2;
+  rr(6,19,GW-70,8,4,'#fff',INK,1);if(st.energy>0)rr(7,20,(GW-72)*st.energy/100,6,3,low?'#ff9f9f':st.energy<30?'#e8483f':st.energy<60?'#ff9f1c':'#ff5d8f');
+  text('에너지 '+Math.ceil(st.energy),10,23.2,5,INK,900,'left');
+  text(stage().name.split(' ')[0],GW-32,33,5.5,'#2e8b57',900);
   // 지금 걸린 효과
   const tags=[];
   if(st.power>0)tags.push(['우유 무적 '+Math.ceil(st.power)+'초',1]);
@@ -384,12 +436,13 @@ function draw(){
   if(st.slow>0)tags.push(['지우개 집중 '+Math.ceil(st.slow)+'초',1]);
   if(st.heavy>0)tags.push(['숙제 짐 '+Math.ceil(st.heavy)+'초',0]);
   if(st.rest>0)tags.push(['정수기 — 쉬는 시간 '+Math.ceil(st.rest)+'초',1]);
-  if(st.work)tags.push([(st.work.k==='desk'?'책상':'의자')+'에서 공부 중 '+Math.ceil(st.work.t)+'초',0]);
-  tags.forEach((g,i)=>{X.font='900 7px sans-serif';const w=X.measureText(g[0]).width+8;rr(6,24+i*11,w,9,3,g[1]?YEL:INK);text(g[0],10,28.7+i*11,7,g[1]?INK:'#fff',900,'left');});
+  if(st.work)tags.push([STUDY[st.work.k]+' '+Math.ceil(st.work.t)+'초',0]);
+  if(st.bearShield>0)tags.push(['곰돌이 방패 '+st.bearShield+'번',1]);
+  tags.forEach((g,i)=>{X.font='900 7px sans-serif';const w=X.measureText(g[0]).width+8;rr(6,31+i*11,w,9,3,g[1]?YEL:INK);text(g[0],10,35.7+i*11,7,g[1]?INK:'#fff',900,'left');});
   // 하교 문
   if(st.door){art('door',st.door.x,G-80);art('grand',st.door.x+44,G-48);}
   st.obs.forEach(o=>art(o.k,o.x,o.y,o));
-  st.items.forEach(i=>{const b=Math.sin(st.t*8)*2;circ(i.x+ART[i.k].w/2,i.y+ART[i.k].h/2+b,11,'rgba(255,212,59,.35)');art(i.k,i.x,i.y+b);});
+  st.items.forEach(i=>{const b=i.floor?0:Math.sin(st.t*8)*2;circ(i.x+ART[i.k].w/2,i.y+ART[i.k].h/2+b,11,'rgba(255,212,59,.35)');art(i.k,i.x,i.y+b);});
   st.shots.forEach(s=>art('pencil',s.x,s.y-2.5));
   st.parts.forEach(p=>box(p.x,p.y,3,3,p.c));
   // 주인공
@@ -402,12 +455,18 @@ function draw(){
     rr(HX-12,G-HH-28,52,10,4,YEL,INK,1);text('쉬는 시간 꿀맛',HX+14,G-HH-23,7);
   }else if(st.work){
     const bob=Math.floor(st.t*6)%2?1:0;
-    if(st.work.k==='desk'){drawHeroSitting(HX-2,G-52+bob);art('desk',HX-8,G-26);}
+    if(st.work.k!=='chair'){drawHeroSitting(HX-2,G-52+bob);art('desk',HX-8,G-26);if(st.work.k!=='desk')art(st.work.k,HX+30,G-36);}
     else{art('chair',HX-1,G-28);drawHeroSitting(HX-1,G-48+bob);rr(HX+4,G-28+bob,16,11,1,'#fff',INK,.8);line(HX+7,G-24+bob,HX+17,G-24+bob,'#aaa',.7);}
-    rr(HX-10,G-HH-34,50,10,4,YEL,INK,1);text('공부하는 중…',HX+15,G-HH-29,7);
+    X.font='900 7px sans-serif';const ww=X.measureText(STUDY[st.work.k]).width+10;rr(HX+15-ww/2,G-HH-34,ww,10,4,YEL,INK,1);text(STUDY[st.work.k],HX+15,G-HH-29,7);
   }else{
     if(st.safe>0&&Math.floor(st.t*20)%2)X.globalAlpha=.45;
+    if(st.bearShield>0&&ready(BEAR)){const h=16,w=h*BEAR.naturalWidth/BEAR.naturalHeight;X.drawImage(BEAR,HX-10,hy+12,w,h);}   // 곰돌이를 업고 달림
     drawHero(HX,hy,run);X.globalAlpha=1;
+    if(st.rope){   // 줄넘기 줄이 빙글빙글
+      const a=st.t*9,ry=hy+HH/2,yy=ry+Math.sin(a)*(HH/2+6);X.globalAlpha=Math.cos(a)>0?1:.45;
+      X.beginPath();X.moveTo(HX-3,ry);X.quadraticCurveTo(HX+HW/2,yy*2-ry,HX+HW+3,ry);X.strokeStyle='#e8483f';X.lineWidth=1.6;X.stroke();X.globalAlpha=1;
+      rr(HX-6,ry-2,4,6,1.5,'#4aa3ff',INK,.7);rr(HX+HW+2,ry-2,4,6,1.5,'#4aa3ff',INK,.7);
+      rr(GW/2-50,64,100,30,8,'rgba(255,255,255,.95)',INK,1.5);text('줄넘기 2단 뛰기',GW/2,73,8);text(st.rope.n+' / 10',GW/2,86,10,'#e8483f',900);}
     if(st.heavy>0)for(let k=0;k<4;k++)rr(HX+3,hy-6-k*3,16,2.6,.6,'#fff',INK,.6);
     if(st.ammo>0)art('pencil',HX+HW-4,hy+20);
   }
@@ -415,26 +474,32 @@ function draw(){
   st.words.forEach(w=>{X.globalAlpha=Math.max(0,Math.min(1,w.life*2));text(w.t,w.x+w.w/2,w.y,8,'#d62f2f',900,'center','#fff');X.globalAlpha=1;});
   st.pops.forEach(p=>{X.font='900 8px sans-serif';const w=X.measureText(p.t).width/2+4;text(p.t,Math.max(w,Math.min(GW-w,p.x+12)),p.y,8,INK,900,'center','#fff');});
   if(st.banner){rr(14,140,GW-28,24,6,YEL,INK,1.5);text(st.banner.t,GW/2,152.5,12);}
+  if(st.hurt>0){X.fillStyle='rgba(232,72,63,'+(st.hurt*.6)+')';X.fillRect(0,0,GW,GH);}
   if(st.mail>0){X.fillStyle='rgba(255,255,255,'+(st.mail*1.4)+')';X.fillRect(0,0,GW,GH);}
   // 시작 / 끝 화면
   if(!st.started){
-    rr(16,40,GW-32,172,12,'rgba(255,255,255,.95)',INK,2);
-    text('정완아, 톡! 눌러서 등교',GW/2,62,13.5);
-    text('두 번 누르면 2단 점프 (컴퓨터: 스페이스)',GW/2,80,6.6,INK,700);
-    const L=[['우유','무적'],['연필','발사'],['공책','+200점'],['필통','방패 1번'],['지우개','슬로모션']];
-    L.forEach((r,i)=>{const yy=96+i*13;const k=['milk','pencil','note','pcase','eraser'][i];art(k,40,yy-ART[k].h/2);text(r[0]+' = '+r[1],70,yy,7.2,INK,800,'left');});
-    text('책상·의자 = 앉아서 공부(점수 줄어요)',GW/2,166,6.6,INK,700);
-    text('정우 = 숙제 떠넘김 · 정수기 = 쉬는 시간',GW/2,178,6.6,INK,700);text('선생님 잔소리 = 끝! · 할머니·할아버지 = 간식',GW/2,186,6.6,INK,700);
-    text('3000점이면 하교 성공!',GW/2,199,8.5,'#2e8b57',900);
+    rr(10,38,GW-20,200,12,'rgba(255,255,255,.96)',INK,2);
+    text('정완아, 톡! 눌러서 등교',GW/2,56,13);
+    text('두 번 누르면 2단 점프 (컴퓨터: 스페이스 · P = 멈춤)',GW/2,71,6,INK,700);
+    const L=[['milk','우유 = 무적'],['snack','과자 = 에너지 UP'],['pencil','연필 = 발사'],['bear','곰돌이 = 방패 2번'],['note','공책 = +200점'],['rope','줄넘기 = 2단 뛰기 10번'],['pcase','필통 = 방패'],['eraser','지우개 = 느리게']];
+    L.forEach((r,i)=>{const cx=i%2?104:18,yy=88+Math.floor(i/2)*17,a=ART[r[0]];X.save();X.translate(cx+9,yy);const sc=Math.min(1,14/a.h,18/a.w);X.scale(sc,sc);art(r[0],-a.w/2,-a.h/2+(r[0]==='bear'?2:0),{legend:true});X.restore();text(r[1],cx+21,yy,6.2,INK,800,'left');});
+    text('부딪히면 에너지가 줄고, 아이템을 먹으면 늘어요',GW/2,163,6.2,INK,700);
+    text('공부 장애물(영어·수학·독서통장·주산·암산·책상)',GW/2,175,6.2,INK,700);
+    text('= 앉아서 공부해서 점수가 줄어요',GW/2,184,6.2,INK,700);
+    text('에너지 0 또는 점수 0이면 끝! · 5교시 스테이지',GW/2,197,6.2,'#d62f2f',800);
+    text('3000점이면 하교 성공!',GW/2,214,9,'#2e8b57',900);
   }
+  if(st.paused&&!st.over&&!st.win){X.fillStyle='rgba(255,248,231,.7)';X.fillRect(0,0,GW,GH);rr(36,110,GW-72,54,12,'#fff',INK,2);text('잠깐 멈춤',GW/2,128,15);text('톡 누르거나 「계속」을 누르면 다시 시작',GW/2,150,6.4,INK,700);}
   if(st.over){rr(16,70,GW-32,70,12,'rgba(255,255,255,.95)',INK,2);text('나머지 공부 확정…',GW/2,92,15);
-    if(st.overBy)text('「'+st.overBy+'」 잔소리에 맞음',GW/2,110,7.5,'#d62f2f',800);text('톡 눌러서 다시',GW/2,126,8,INK,700);}
+    text(st.overBy==='score'?'점수가 0점이 됐어요':'에너지가 다 떨어졌어요',GW/2,110,7.5,'#d62f2f',800);text('톡 눌러서 다시',GW/2,126,8,INK,700);}
   if(st.win){rr(16,70,GW-32,70,12,YEL,INK,2);text('정완이 하교 성공!',GW/2,94,16);text('톡 눌러서 한 판 더',GW/2,122,8,INK,700);}
 }
 
 /* ================= 조작 ================= */
 const anyModal=()=>document.querySelector('.modal.on');
-addEventListener('keydown',e=>{if(anyModal())return;if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump();}if(e.code==='KeyF')fire();});
+addEventListener('keydown',e=>{if(anyModal())return;if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump();}if(e.code==='KeyF')fire();if(e.code==='KeyP'||e.code==='Escape')togglePause();});
+document.getElementById('pauseBtn').onclick=togglePause;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&st.started&&!st.paused&&!st.over&&!st.win)togglePause();});
 C.addEventListener('pointerdown',e=>{e.preventDefault();jump();});
 FIRE.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fire();});
 
