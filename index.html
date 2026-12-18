@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="google" content="notranslate">
 <title>정완이의 하교 대작전</title>
-<meta name="claude:search" content="초등학교 교실을 배경으로 한 달리기 점프 게임. 사진 얼굴을 한 아이가 화면을 눌러 점프하며 책상, 의자, 숙제를 떠넘기는 친구, 선생님의 잔소리를 피하고 간식을 주는 할머니 할아버지와 선물을 주는 고모를 만나고 양치하라고 잔소리하는 아빠를 피하며 3000점에 하교 문에 닿으면 성공한다. 에너지 게이지, 다섯 단계 스테이지, 영어 단어·수학·독서통장·주산·암산 공부 장애물, 날아오는 줄넘기와 곰돌이 인형·과자 등 아이템, 멈춤 버튼이 있다. 공룡 달리기 게임과 비슷한 무한 러너.">
+<meta name="claude:search" content="초등학교 교실을 배경으로 한 달리기 점프 게임. 사진 얼굴을 한 아이가 화면을 눌러 점프하며 책상, 의자, 숙제를 떠넘기는 친구, 엄마의 잔소리를 피하고 간식을 주는 할머니 할아버지와 선물을 주는 고모를 만나고 양치하라고 잔소리하는 아빠를 피하며 6000점에 하교 문에 닿으면 성공한다. 에너지 게이지, 여섯 단계 스테이지, 영어 단어·수학·독서통장·주산·암산 공부 장애물, 날아오는 줄넘기와 곰돌이 인형·과자 등 아이템, 멈춤 버튼이 있다. 공룡 달리기 게임과 비슷한 무한 러너.">
 <style>
 html,body{margin:0;height:100%;background:#fff8e7;overflow:hidden;font-family:-apple-system,"Apple SD Gothic Neo",Pretendard,"Malgun Gothic",sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;overflow:hidden}
@@ -80,7 +80,7 @@ li b{width:26px;color:#999}li.me{background:#fff3b0}li span:last-child{font-fami
 /* ================= 기본 설정 ================= */
 const C=document.getElementById('c'),X=C.getContext('2d');
 const FIRE=document.getElementById('fire'),AM=document.getElementById('ammo'),HI=document.getElementById('hi');
-const GW=200,GH=320,G=250,GOAL=3000;   // 논리 크기, 바닥 높이, 하교 점수
+const GW=200,GH=320,G=250,GOAL=6000;   // 논리 크기, 바닥 높이, 하교 점수
 const INK='#1f2a24',YEL='#ffd43b';
 let PX=2;
 function fit(){
@@ -204,7 +204,7 @@ const ART={
     rr(x+5,y+17,18,15,3,'#222428',INK,1);for(let i=0;i<3;i++)line(x+7,y+21+i*3.5,x+21,y+21+i*3.5,'#3a3d44',.7);line(x+9,y+17.5,x+20,y+31,'#e3c07a',1.6);
     // 지시봉
     line(x+6,y+22,x-6,y+16+Math.sin(t*10)*2,'#8b5a2b',1.8);circ(x-6,y+16+Math.sin(t*10)*2,1.4,'#e8483f');
-    if(ready(TEACHER_FACE)){cutHead(TEACHER_FACE,x+14,y+19,27);
+    if(ready(TEACHER_FACE)){cutHead(TEACHER_FACE,x+14,y+19,27);rr(x+7,y-13,15,7,3,'#fff',INK,.6);text('엄마',x+14.5,y-9.4,5,INK,900);
       if(o&&o.warn&&Math.floor(t*20)%2){rr(x-4,y-14,9,10,3,YEL,INK,.8);text('!',x+.5,y-9,8);}
       return;}
     circ(x+14,y+9,9,'#ffd9b3',INK,1);
@@ -272,12 +272,13 @@ function reset(){
   FIRE.style.display='none';const pb=document.getElementById('pauseBtn');if(pb)pb.textContent='멈춤';
 }
 /* 스테이지: 점수가 오를수록 빨라지고, 장애물이 촘촘해지고, 종류가 늘어남 */
-const STAGES=[
-  {at:0,   name:'1교시 — 국어',          speed:90, gap:1.6, pool:['chair','desk','eng','friend','dad','cooler']},
-  {at:600, name:'2교시 — 수학',          speed:108,gap:1.4, pool:['chair','desk','eng','math','math','friend','dad','dad','plane','cooler']},
-  {at:1200,name:'3교시 — 받아쓰기!',     speed:126,gap:1.22,pool:['chair','eng','math','read','friend','teacher','dad','dad','plane','cooler']},
-  {at:1800,name:'4교시 — 주산·암산',     speed:146,gap:1.05,pool:['desk','math','read','abacus','mental','friend','teacher','dad','plane']},
-  {at:2400,name:'6교시!! 하교가 코앞',   speed:168,gap:.9,  pool:['eng','math','read','abacus','mental','friend','teacher','dad','dad','plane','plane','cooler']}];
+const STAGES=[   // 전반(1~3교시): 엄마 · 할머니 할아버지 / 후반(4~6교시): 아빠
+  {at:0,   name:'1교시 — 국어',        speed:90, gap:1.6, pool:['chair','desk','eng','friend','teacher','cooler']},
+  {at:1000,name:'2교시 — 수학',        speed:104,gap:1.45,pool:['chair','desk','eng','math','friend','teacher','plane','cooler']},
+  {at:2000,name:'3교시 — 받아쓰기!',   speed:118,gap:1.3, pool:['chair','eng','math','read','friend','teacher','teacher','plane','cooler']},
+  {at:3000,name:'4교시 — 주산',        speed:134,gap:1.15,pool:['desk','math','read','abacus','friend','dad','plane','cooler']},
+  {at:4000,name:'5교시 — 암산',        speed:150,gap:1.02,pool:['math','read','abacus','mental','friend','dad','dad','plane']},
+  {at:5000,name:'6교시!! 하교가 코앞', speed:168,gap:.9,  pool:['eng','math','read','abacus','mental','friend','dad','dad','plane','plane','cooler']}];
 const level=()=>{let L=1;STAGES.forEach((g,i)=>{if(st.score>=g.at)L=i+1;});return Math.max(L,st.level||1);};
 const stage=()=>STAGES[st.level-1];
 function addEnergy(n){st.energy=Math.max(0,Math.min(100,st.energy+n));}
@@ -286,12 +287,12 @@ function addObs(k,x){const a=ART[k],o={k,x:x||GW+8,w:a.w,h:a.h};o.y=k==='plane'?
 function spawn(){
   const L=st.level,pool=stage().pool;
   let k=pool[Math.floor(Math.random()*pool.length)];
-  if(L===5&&(!st.grandShown||Math.random()<.12)){k='grand';st.grandShown=true;}
-  else if(!st.dadShown&&st.t>6){k='dad';st.dadShown=true;}   // 아빠는 시작 6초쯤에 꼭 한 번
+  if(L>=2&&L<=3&&(!st.grandShown||Math.random()<.12)){k='grand';st.grandShown=true;}   // 할머니·할아버지: 2~3교시
+  else if(L>=4&&!st.dadShown){k='dad';st.dadShown=true;}                                  // 아빠: 4교시부터 꼭
   else if(L>=2&&(!st.auntShown||Math.random()<.08)){k='aunt';st.auntShown=true;}   // 고모는 2교시부터
   const o=addObs(k);
   // 높은 스테이지일수록 장애물 두 개가 붙어 나올 확률 ↑
-  if(L>=2&&!['plane','cooler','grand','aunt'].includes(k)&&Math.random()<[0,.15,.22,.3,.38][L-1])addObs(k==='teacher'?'chair':'friend',o.x+o.w+10);
+  if(L>=2&&!['plane','cooler','grand','aunt'].includes(k)&&Math.random()<[0,.12,.18,.24,.3,.38][L-1])addObs(k==='teacher'?'chair':'friend',o.x+o.w+10);
 }
 const ITEMS=['milk','pencil','note','pcase','eraser','snack','snack','bear','rope'];
 function spawnItem(){const k=ITEMS[Math.floor(Math.random()*ITEMS.length)];
@@ -327,7 +328,7 @@ function penalty(o){
   if(o.k==='friend'){st.heavy=4;hurt(10,'정우가 숙제 떠넘김!');return false;}
   if(o.k==='plane'){st.mail=.5;st.score=Math.max(0,st.score-150);hurt(10,'종이비행기 -150점!');return true;}
   if(o.k==='dad'){hurt(20,'아빠한테 걸림! 양치하자!');return false;}
-  hurt(25,'선생님한테 걸림!');return false; // 선생님
+  hurt(25,'엄마한테 걸림!');return false; // 선생님
 }
 function step(dt){
   if(!st.started||st.over||st.win||st.paused)return;
@@ -517,9 +518,9 @@ function draw(){
     text('부딪히면 에너지가 줄고, 아이템을 먹으면 늘어요',GW/2,163,6.2,INK,700);
     text('공부 장애물(영어·수학·독서통장·주산·암산·책상)',GW/2,175,6.2,INK,700);
     text('= 앉아서 공부해서 점수가 줄어요',GW/2,184,6.2,INK,700);
-    text('아빠 잔소리(과자 먹지 마! 양치해!) · 고모 = 선물',GW/2,195,6.2,'#1f5fbf',800);
-    text('에너지 0 또는 점수 0이면 끝! · 5교시 스테이지',GW/2,207,6.2,'#d62f2f',800);
-    text('3000점이면 하교 성공!',GW/2,224,9,'#2e8b57',900);
+    text('엄마 잔소리 · 고모 선물 · 아빠: 과자 먹지 마! 양치해!',GW/2,195,6.2,'#1f5fbf',800);
+    text('에너지 0 또는 점수 0이면 끝! · 6교시 스테이지',GW/2,207,6.2,'#d62f2f',800);
+    text('6000점이면 하교 성공!',GW/2,224,9,'#2e8b57',900);
   }
   if(st.paused&&!st.over&&!st.win){X.fillStyle='rgba(255,248,231,.7)';X.fillRect(0,0,GW,GH);rr(36,110,GW-72,54,12,'#fff',INK,2);text('잠깐 멈춤',GW/2,128,15);text('톡 누르거나 「계속」을 누르면 다시 시작',GW/2,150,6.4,INK,700);}
   if(st.over){rr(16,70,GW-32,70,12,'rgba(255,255,255,.95)',INK,2);text('나머지 공부 확정…',GW/2,92,15);
