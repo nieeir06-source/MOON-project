@@ -273,9 +273,9 @@ function reset(){
 }
 /* 스테이지: 점수가 오를수록 빨라지고, 장애물이 촘촘해지고, 종류가 늘어남 */
 const STAGES=[
-  {at:0,   name:'1교시 — 국어',          speed:90, gap:1.6, pool:['chair','desk','eng','friend','cooler']},
-  {at:600, name:'2교시 — 수학',          speed:108,gap:1.4, pool:['chair','desk','eng','math','math','friend','dad','plane','cooler']},
-  {at:1200,name:'3교시 — 받아쓰기!',     speed:126,gap:1.22,pool:['chair','eng','math','read','friend','teacher','dad','plane','cooler']},
+  {at:0,   name:'1교시 — 국어',          speed:90, gap:1.6, pool:['chair','desk','eng','friend','dad','cooler']},
+  {at:600, name:'2교시 — 수학',          speed:108,gap:1.4, pool:['chair','desk','eng','math','math','friend','dad','dad','plane','cooler']},
+  {at:1200,name:'3교시 — 받아쓰기!',     speed:126,gap:1.22,pool:['chair','eng','math','read','friend','teacher','dad','dad','plane','cooler']},
   {at:1800,name:'4교시 — 주산·암산',     speed:146,gap:1.05,pool:['desk','math','read','abacus','mental','friend','teacher','dad','plane']},
   {at:2400,name:'6교시!! 하교가 코앞',   speed:168,gap:.9,  pool:['eng','math','read','abacus','mental','friend','teacher','dad','dad','plane','plane','cooler']}];
 const level=()=>{let L=1;STAGES.forEach((g,i)=>{if(st.score>=g.at)L=i+1;});return Math.max(L,st.level||1);};
@@ -287,6 +287,7 @@ function spawn(){
   const L=st.level,pool=stage().pool;
   let k=pool[Math.floor(Math.random()*pool.length)];
   if(L===5&&(!st.grandShown||Math.random()<.12)){k='grand';st.grandShown=true;}
+  else if(!st.dadShown&&st.t>6){k='dad';st.dadShown=true;}   // 아빠는 시작 6초쯤에 꼭 한 번
   else if(L>=2&&(!st.auntShown||Math.random()<.08)){k='aunt';st.auntShown=true;}   // 고모는 2교시부터
   const o=addObs(k);
   // 높은 스테이지일수록 장애물 두 개가 붙어 나올 확률 ↑
@@ -516,7 +517,7 @@ function draw(){
     text('부딪히면 에너지가 줄고, 아이템을 먹으면 늘어요',GW/2,163,6.2,INK,700);
     text('공부 장애물(영어·수학·독서통장·주산·암산·책상)',GW/2,175,6.2,INK,700);
     text('= 앉아서 공부해서 점수가 줄어요',GW/2,184,6.2,INK,700);
-    text('고모 = 선물 · 아빠 잔소리(과자 먹지 마! 양치해!)',GW/2,195,6.2,'#1f5fbf',800);
+    text('아빠 잔소리(과자 먹지 마! 양치해!) · 고모 = 선물',GW/2,195,6.2,'#1f5fbf',800);
     text('에너지 0 또는 점수 0이면 끝! · 5교시 스테이지',GW/2,207,6.2,'#d62f2f',800);
     text('3000점이면 하교 성공!',GW/2,224,9,'#2e8b57',900);
   }
