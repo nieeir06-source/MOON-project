@@ -46,6 +46,7 @@ li b{width:26px;color:#999}li.me{background:#fff3b0}li span:last-child{font-fami
     <div class="hbtns">
       <span id="hi">최고 00000</span>
       <button class="pill y" id="faceBtn">얼굴</button>
+      <button class="pill" id="musicBtn">음악 켬</button>
       <button class="pill" id="pauseBtn">멈춤</button>
       <button class="pill" id="rbtn">랭킹</button>
     </div>
@@ -276,20 +277,20 @@ function reset(){
 }
 /* 스테이지: 점수가 오를수록 빨라지고, 장애물이 촘촘해지고, 종류가 늘어남 */
 const STAGES=[   // 전반(1~5단계): 엄마 · 할머니 할아버지 / 후반(6~10단계): 아빠 · 고모 잔소리는 3~9단계
-  {at:0,   name:'1단계 — 국어',          speed:100, gap:1.5,pool:['chair','desk','eng','friend','cooler']},
-  {at:700, name:'2단계 — 수학',          speed:112, gap:1.38,pool:['chair','desk','eng','math','math','friend','cooler']},
-  {at:1400,name:'3단계 — 영어',          speed:124,gap:1.27,pool:['chair','eng','eng','math','friend','teacher','plane','cooler']},
-  {at:2100,name:'4단계 — 받아쓰기',      speed:136,gap:1.17,pool:['chair','desk','eng','math','read','friend','teacher','plane','cooler']},
-  {at:2800,name:'5단계 — 독서',          speed:148,gap:1.08, pool:['chair','math','read','read','friend','teacher','teacher','plane','cooler']},
-  {at:3500,name:'6단계 — 주산',          speed:160,gap:1.0, pool:['desk','math','abacus','read','friend','teacher','dad','plane','cooler']},
-  {at:4200,name:'7단계 — 암산',          speed:172,gap:0.93,pool:['math','abacus','mental','read','friend','teacher','dad','plane']},
-  {at:4900,name:'8단계 — 방과후 수업',   speed:184,gap:0.86,pool:['eng','math','abacus','mental','friend','dad','dad','plane','cooler']},
-  {at:5600,name:'9단계 — 받아쓰기 재시험',speed:196,gap:0.8, pool:['eng','math','read','abacus','mental','friend','teacher','dad','dad','plane','plane']},
-  {at:6300,name:'10단계 — 하교가 코앞!', speed:210,gap:0.74, pool:['eng','math','read','abacus','mental','friend','dad','dad','dad','plane','plane','cooler']}];
+  {at:0,   name:'1단계 — 국어',          speed:96, gap:1.55,pool:['chair','desk','eng','friend','cooler']},
+  {at:700, name:'2단계 — 수학',          speed:106, gap:1.44,pool:['chair','desk','eng','math','math','friend','cooler']},
+  {at:1400,name:'3단계 — 영어',          speed:116,gap:1.34,pool:['chair','eng','eng','math','friend','teacher','plane','cooler']},
+  {at:2100,name:'4단계 — 받아쓰기',      speed:126,gap:1.25,pool:['chair','desk','eng','math','read','friend','teacher','plane','cooler']},
+  {at:2800,name:'5단계 — 독서',          speed:136,gap:1.16, pool:['chair','math','read','read','friend','teacher','teacher','plane','cooler']},
+  {at:3500,name:'6단계 — 주산',          speed:146,gap:1.08, pool:['desk','math','abacus','read','friend','teacher','dad','plane','cooler']},
+  {at:4200,name:'7단계 — 암산',          speed:155,gap:1.01,pool:['math','abacus','mental','read','friend','teacher','dad','plane']},
+  {at:4900,name:'8단계 — 방과후 수업',   speed:163,gap:0.95,pool:['eng','math','abacus','mental','friend','dad','dad','plane','cooler']},
+  {at:5600,name:'9단계 — 받아쓰기 재시험',speed:170,gap:0.9, pool:['eng','math','read','abacus','mental','friend','teacher','dad','dad','plane','plane']},
+  {at:6300,name:'10단계 — 하교가 코앞!', speed:176,gap:0.86, pool:['eng','math','read','abacus','mental','friend','dad','dad','dad','plane','plane','cooler']}];
 const level=()=>{let L=1;STAGES.forEach((g,i)=>{if(st.score>=g.at)L=i+1;});return Math.max(L,st.level||1);};
 const stage=()=>STAGES[st.level-1];
 function addEnergy(n){st.energy=Math.max(0,Math.min(100,st.energy+n));}
-function hurt(n,msg){n=Math.round(n*(1+((st.level||1)-1)*.07));addEnergy(-n);st.safe=1;st.hurt=.35;pop(msg+' 에너지 -'+n,HX,G-HH-16);}
+function hurt(n,msg){MUSIC.sfx('hurt');n=Math.round(n*(1+((st.level||1)-1)*.05));addEnergy(-n);st.safe=1;st.hurt=.35;pop(msg+' 에너지 -'+n,HX,G-HH-16);}
 function addObs(k,x){const a=ART[k],o={k,x:x||GW+8,w:a.w,h:a.h};o.y=k==='plane'?G-HH-a.h-3:G-a.h;st.obs.push(o);return o;}
 function spawn(){
   const L=st.level,pool=stage().pool;
@@ -300,7 +301,7 @@ function spawn(){
   else if(L>=2&&(!st.friend2Shown||Math.random()<.06)){k='friend2';st.friend2Shown=true;} // 망토 정우: 2단계부터
   const o=addObs(k);
   // 높은 스테이지일수록 장애물 두 개가 붙어 나올 확률 ↑
-  if(L>=2&&!['plane','cooler','grand','mom','friend2'].includes(k)&&Math.random()<[.05,.12,.18,.22,.26,.3,.35,.4,.45,.5][L-1])addObs(k==='teacher'?'chair':'friend',o.x+o.w+10);
+  if(L>=2&&!['plane','cooler','grand','mom','friend2'].includes(k)&&Math.random()<[.04,.1,.15,.19,.23,.27,.3,.33,.36,.38][L-1])addObs(k==='teacher'?'chair':'friend',o.x+o.w+10);
 }
 const ITEMS=['milk','pencil','note','pcase','eraser','snack','snack','bear','rope'];
 function spawnItem(){const k=ITEMS[Math.floor(Math.random()*ITEMS.length)];
@@ -312,7 +313,7 @@ function jump(){
   if(st.over||st.win){if(!rankOpen()){reset();st.started=true;}return;}
   if(st.paused){togglePause();return;}
   if(st.work||st.rest>0)return;   // 공부·문제 푸는 중엔 점프 X
-  if(st.jumps<2){const hv=st.heavy>0?.72:1;st.vy=(st.jumps?-350:-400)*hv;st.jumps++;
+  if(st.jumps<2){MUSIC.sfx('jump');const hv=st.heavy>0?.72:1;st.vy=(st.jumps?-350:-400)*hv;st.jumps++;
     // 줄넘기: 2단 뛰기 할 때마다 1회
     if(st.rope&&st.jumps===2){st.rope.n++;pop('줄넘기 '+st.rope.n+'회!',HX,G-HH-30);
       if(st.rope.n>=10){st.rope=null;st.score+=300;addEnergy(20);st.safe=1;pop('줄넘기 성공! +300 · 에너지 +20',HX,G-HH-16);}}}
@@ -332,8 +333,8 @@ function startQuiz(){const L=st.level,maxD=L<=1?5:L<=3?7:9;
   const ch=[...set].sort(()=>Math.random()-.5);st.work={k:'math',quiz:{a,b,ans,ch,off:[],shake:0}};}
 const QB=[[28,150],[102,150],[28,182],[102,182]],QW=70,QH=26;   // 보기 버튼 위치
 function answerQuiz(n){const q=st.work&&st.work.quiz;if(!q||q.off[n])return;
-  if(q.ch[n]===q.ans){st.score+=100;addEnergy(5);st.work=null;st.safe=1;pop('정답! '+q.a+'×'+q.b+'='+q.ans+' +100',HX,G-HH-30);}
-  else{q.off[n]=true;q.shake=.3;st.score=Math.max(0,st.score-30);addEnergy(-5);pop('다시 풀어 봐! 에너지 -5',HX,G-HH-30);}}
+  if(q.ch[n]===q.ans){MUSIC.sfx('good');st.score+=100;addEnergy(5);st.work=null;st.safe=1;pop('정답! '+q.a+'×'+q.b+'='+q.ans+' +100',HX,G-HH-30);}
+  else{MUSIC.sfx('bad');q.off[n]=true;q.shake=.3;st.score=Math.max(0,st.score-30);addEnergy(-5);pop('다시 풀어 봐! 에너지 -5',HX,G-HH-30);}}
 const NAG=['숙제했니?','일기 써!','받아쓰기!','구구단 외워!','책 읽어!','정리해!','뛰지 마!','게임 그만!','숙제부터!','공부해!'];   // 고모 잔소리
 
 /* 장애물마다 다른 벌칙 */
@@ -362,14 +363,14 @@ function step(dt){
   if(!st.work&&!resting){st.stageT=(st.stageT||0)+dt;st.speed=Math.min(stage().speed+30,stage().speed+st.stageT*1.5);st.score+=d*st.speed*.36;}
   if(st.score>=50)st.scored=true;
   // 끝나는 조건: 에너지 0 또는 (한 번 점수를 얻은 뒤) 점수 0
-  if(st.energy<=0){st.over=true;st.overBy='energy';}
-  else if(st.scored&&st.score<=0){st.over=true;st.overBy='score';}
+  if(st.energy<=0){st.over=true;st.overBy='energy';MUSIC.sfx('over');}
+  else if(st.scored&&st.score<=0){st.over=true;st.overBy='score';MUSIC.sfx('over');}
   if(st.slow>0)st.slow-=dt;if(st.power>0)st.power-=dt;
   const L=level();if(L>st.level){st.level=L;st.stageT=0;st.banner={t:STAGES[L-1].name,life:1.6};}
   if(st.banner&&(st.banner.life-=dt)<=0)st.banner=null;
   st.vy+=1160*dt;st.y=Math.min(0,st.y+st.vy*dt);if(st.y===0){st.vy=0;st.jumps=0;}
   if(st.score>=GOAL&&!st.door)st.door={x:GW+8};
-  if(st.door){st.door.x-=st.speed*d;if(st.door.x<HX+HW-4)st.win=true;}
+  if(st.door){st.door.x-=st.speed*d;if(st.door.x<HX+HW-4&&!st.win){st.win=true;MUSIC.sfx('win');}}
   else{
     st.next-=dt*k;if(st.next<=0){spawn();st.next=stage().gap+Math.random()*.6;}
     st.nextItem-=dt*k;if(st.nextItem<=0){spawnItem();st.nextItem=2.6+Math.random()*2.2;}
@@ -421,7 +422,7 @@ function step(dt){
   if(st.over||st.win){best=Math.max(best,Math.floor(st.score));try{localStorage.setItem('class-escape-best',best);}catch(e){}}
 }
 /* 아이템 효과 (주워도, 고모 선물로 받아도 같음) */
-function applyItem(k){const py=G-HH-14,i={k};
+function applyItem(k){MUSIC.sfx('item');const py=G-HH-14,i={k};
       if(i.k==='milk'){st.power=5;addEnergy(15);pop('우유 파워! 무적 · 에너지 +15',HX,py);}
       else if(i.k==='pencil'){st.ammo+=5;addEnergy(5);AM.textContent=st.ammo;FIRE.style.display='block';pop('연필 +5',HX,py);}
       else if(i.k==='note'){st.score+=200;addEnergy(10);pop('참 잘했어요! +200',HX,py);}
@@ -555,10 +556,60 @@ function draw(){
   if(st.win){rr(16,70,GW-32,70,12,YEL,INK,2);text('정완이 하교 성공!',GW/2,94,16);text('톡 눌러서 한 판 더',GW/2,122,8,INK,700);}
 }
 
+
+/* ================= 음악 (Web Audio로 직접 만든 곡 — 외부 파일 없음) ================= */
+const MUSIC=(()=>{
+  let ac=null,master=null,on=true,next=0,step=0,mode='',timer=null;
+  try{on=localStorage.getItem('class-escape-music')!=='off';}catch(e){}
+  const N=n=>440*Math.pow(2,(n-69)/12);            // MIDI → Hz
+  // 신나는 하굣길 멜로디 (16분음표 32칸 × 2마디 반복), 0 = 쉼표
+  const MEL=[72,0,76,0,79,0,76,0, 74,0,77,0,81,0,79,0, 76,0,79,0,84,0,83,81, 79,0,77,0,76,0,74,0,
+             72,0,76,0,79,0,81,0, 79,0,77,0,76,0,74,76, 77,0,76,0,74,0,71,0, 72,0,0,0,79,0,0,0];
+  const BASS=[48,55,52,55, 50,57,53,57, 52,55,48,55, 43,50,47,50, 48,55,52,55, 53,57,50,53, 43,47,50,55, 48,52,43,48];
+  const MEL_CALM=[67,0,0,0,72,0,0,0, 71,0,0,0,67,0,0,0, 69,0,0,0,65,0,0,0, 67,0,0,0,0,0,0,0];
+  function ensure(){if(ac)return ac;const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;
+    ac=new A();master=ac.createGain();master.gain.value=.18;master.connect(ac.destination);return ac;}
+  function tone(f,t,d,type,v){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+d);
+    o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.02);}
+  function hat(t,v){const len=.04,b=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate),d=b.getChannelData(0);
+    for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+    const s=ac.createBufferSource(),g=ac.createGain(),hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=6000;
+    g.gain.value=v;s.buffer=b;s.connect(hp);hp.connect(g);g.connect(master);s.start(t);}
+  function want(){if(!st.started)return 'calm';if(st.over||st.win||st.paused)return '';return 'play';}
+  function tick(){if(!ac||!on)return;const m=want();
+    if(m!==mode){mode=m;step=0;next=ac.currentTime+.05;}
+    if(!m)return;
+    const L=st.level||1,bpm=m==='calm'?96:118+L*4+(st.power>0?12:0),sx=60/bpm/4;
+    while(next<ac.currentTime+.12){
+      if(m==='calm'){const n=MEL_CALM[step%32];if(n)tone(N(n),next,.5,'triangle',.25);if(step%8===0)tone(N(43+(step%32===16?5:0)),next,.6,'sine',.3);}
+      else{const n=MEL[step%64];if(n)tone(N(n),next,sx*1.8,'square',.11);
+        if(step%2===0)tone(N(BASS[(step>>1)%32]),next,sx*1.6,'triangle',.32);
+        if(step%4===2)hat(next,.18);if(step%8===0)tone(70,next,.12,'sine',.5);}
+      next+=sx;step++;}}
+  function sfx(kind){if(!ac||!on||ac.state!=='running')return;const t=ac.currentTime;
+    if(kind==='jump'){const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.setValueAtTime(420,t);o.frequency.exponentialRampToValueAtTime(820,t+.09);
+      g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.11);o.connect(g);g.connect(master);o.start(t);o.stop(t+.12);}
+    else if(kind==='item'){tone(N(84),t,.08,'square',.1);tone(N(88),t+.07,.12,'square',.1);}
+    else if(kind==='hurt'){tone(N(50),t,.18,'sawtooth',.16);tone(N(46),t+.09,.22,'sawtooth',.14);}
+    else if(kind==='good'){[72,76,79,84].forEach((n,i)=>tone(N(n),t+i*.07,.16,'triangle',.22));}
+    else if(kind==='bad'){tone(N(55),t,.2,'square',.1);tone(N(51),t+.15,.3,'square',.1);}
+    else if(kind==='win'){[72,76,79,84,79,84,88].forEach((n,i)=>tone(N(n),t+i*.12,.25,'square',.12));}
+    else if(kind==='over'){[67,64,60,55].forEach((n,i)=>tone(N(n),t+i*.18,.3,'triangle',.25));}}
+  function unlock(){if(!on)return;if(ensure()&&ac.state!=='running')ac.resume();if(!timer)timer=setInterval(tick,40);}
+  function label(){const b=document.getElementById('musicBtn');if(b)b.textContent=on?'음악 켬':'음악 끔';}
+  function toggle(){on=!on;try{localStorage.setItem('class-escape-music',on?'on':'off');}catch(e){}
+    if(on){unlock();mode='';}else if(ac)ac.suspend();label();}
+  label();
+  return {unlock,toggle,sfx};
+})();
+
 /* ================= 조작 ================= */
 const anyModal=()=>document.querySelector('.modal.on');
 addEventListener('keydown',e=>{if(anyModal())return;if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump();}if(e.code==='KeyF')fire();if(e.code==='KeyP'||e.code==='Escape')togglePause();const dn='1234'.indexOf(e.key);if(dn>=0&&st.work&&st.work.quiz)answerQuiz(dn);});
 document.getElementById('pauseBtn').onclick=togglePause;
+document.getElementById('musicBtn').onclick=e=>{e.stopPropagation();MUSIC.toggle();};
+['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>MUSIC.unlock(),{capture:true,passive:true}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&st.started&&!st.paused&&!st.over&&!st.win)togglePause();});
 C.addEventListener('pointerdown',e=>{e.preventDefault();
   const q=st.work&&st.work.quiz;
